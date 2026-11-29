@@ -1,0 +1,271 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: /students/{studentId}
+    // Document ID: studentId (matches auth.uid or auth.token.studentId)
+    // Fields:
+    //   - name: string (required, 1..100 chars)
+    //   - gender: string (required, 'boy' | 'girl')
+    //   - studentId: string (optional, 1..100 chars, immutable once set)
+    //   - accessCode: string (optional, <= 64 chars)
+    //   - avatar: map (optional, <= 20 keys)
+    //   - theme: string (optional, <= 32 chars)
+    //   - language: string (optional, 'ar' | 'en')
+    //   - currentRegion: string (optional, <= 64 chars)
+    //   - lastLogoutAt: number (optional, >= 0)
+    //   - createdAt: number | timestamp (optional, immutable once set)
+    //   - updatedAt: number | timestamp (optional)
+    //
+    // Subcollection: /students/{studentId}/progress/{subDoc}
+    // Fields: stage progress map/fields (<= 50 keys)
+    //
+    // Subcollection: /students/{studentId}/wallet/{subDoc}
+    // Fields:
+    //   - rankingPoints: number (required, >= 0, monotonic non-decreasing for students)
+    //   - coins: number (optional, >= 0)
+    //   - points: number (optional, >= 0)
+    //   - updatedAt: number | timestamp (optional)
+    //
+    // Subcollection: /students/{studentId}/inventory/{subDoc}
+    // Fields:
+    //   - inventoryItemIds: list (optional, <= 200 items)
+    //   - (other inventory metadata, <= 20 keys)
+    //
+    // Collection: /leaderboard/{studentId}
+    // Document ID: studentId
+    // Fields:
+    //   - studentId: string (optional, must equal document studentId)
+    //   - name: string (required, 1..100 chars)
+    //   - points: number (required, >= 0, monotonic non-decreasing for students)
+    //   - rank: string (optional, <= 100 chars)
+    //   - updatedAt: number | timestamp (optional)
+    //
+    // Collection: /questionBank/{questionId}
+    // Fields: teacher-managed question objects (<= 30 keys)
+    //
+    // Collection: /examSettings/{settingDoc}
+    // Fields: teacher-managed exam configuration (<= 30 keys)
+    //
+    // Collection: /auditLogs/{logId}
+    // Fields:
+    //   - timestamp: timestamp | number (>= 0) | string (<= 64 chars) (required)
+    //   - action: string (optional, 1..100 chars)
+    //   - actorId: string (optional, 1..100 chars)
+    //   - studentId: string (optional, 1..100 chars)
+    //   - details: string (optional, <= 2000 chars)
+    //   - message: string (optional, <= 2000 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if request is authenticated as teacher/admin via custom claims
+    function isTeacher() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'teacher' ||
+        request.auth.token.admin == true
+      );
+    }
+
+    // Check if accessing own student document
+    function isOwner(studentId) {
+      return isAuthenticated() && (
+        request.auth.uid == studentId ||
+        request.auth.token.studentId == studentId
+      );
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string length on a map
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate timestamp or epoch-ms number
+    function isValidTimestampOrEpoch(val) {
+      return val is timestamp || (val is number && val >= 0);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidStudent(data) {
+      return hasOnlyAllowedFields([
+               'studentId', 'accessCode', 'name', 'gender',
+               'avatar', 'theme', 'language', 'currentRegion',
+               'lastLogoutAt', 'createdAt', 'updatedAt'
+             ]) &&
+             hasRequiredFields(['name', 'gender']) &&
+             validString(data.name, 1, 100) &&
+             data.gender in ['boy', 'girl'] &&
+             (!('studentId' in data) || validString(data.studentId, 1, 100)) &&
+             (!('accessCode' in data) || validString(data.accessCode, 0, 64)) &&
+             (!('avatar' in data) || (data.avatar is map && data.avatar.keys().size() <= 20)) &&
+             (!('theme' in data) || validString(data.theme, 1, 32)) &&
+             (!('language' in data) || data.language in ['ar', 'en']) &&
+             (!('currentRegion' in data) || validString(data.currentRegion, 1, 64)) &&
+             (!('lastLogoutAt' in data) || (data.lastLogoutAt is number && data.lastLogoutAt >= 0)) &&
+             (!('createdAt' in data) || isValidTimestampOrEpoch(data.createdAt)) &&
+             (!('updatedAt' in data) || isValidTimestampOrEpoch(data.updatedAt));
+    }
+
+    function isValidProgress(data) {
+      return data.keys().size() <= 50 &&
+             (!('updatedAt' in data) || isValidTimestampOrEpoch(data.updatedAt));
+    }
+
+    function isValidWallet(data) {
+      return hasOnlyAllowedFields(['rankingPoints', 'coins', 'points', 'updatedAt']) &&
+             hasRequiredFields(['rankingPoints']) &&
+             data.rankingPoints is number &&
+             data.rankingPoints >= 0 &&
+             (!('coins' in data) || (data.coins is number && data.coins >= 0)) &&
+             (!('points' in data) || (data.points is number && data.points >= 0)) &&
+             (!('updatedAt' in data) || isValidTimestampOrEpoch(data.updatedAt));
+    }
+
+    function isValidInventory(data) {
+      return data.keys().size() <= 20 &&
+             (!('inventoryItemIds' in data) || (data.inventoryItemIds is list && data.inventoryItemIds.size() <= 200)) &&
+             (!('updatedAt' in data) || isValidTimestampOrEpoch(data.updatedAt));
+    }
+
+    function isValidLeaderboardEntry(data, studentId) {
+      return hasOnlyAllowedFields(['studentId', 'name', 'points', 'rank', 'updatedAt']) &&
+             hasRequiredFields(['name', 'points']) &&
+             validString(data.name, 1, 100) &&
+             data.points is number &&
+             data.points >= 0 &&
+             (!('studentId' in data) || (data.studentId is string && data.studentId == studentId)) &&
+             (!('rank' in data) || validString(data.rank, 1, 100)) &&
+             (!('updatedAt' in data) || isValidTimestampOrEpoch(data.updatedAt));
+    }
+
+    function isValidQuestion(data) {
+      return data.keys().size() >= 1 &&
+             data.keys().size() <= 30;
+    }
+
+    function isValidExamSettings(data) {
+      return data.keys().size() >= 1 &&
+             data.keys().size() <= 30;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().size() >= 1 &&
+             data.keys().size() <= 20 &&
+             hasRequiredFields(['timestamp']) &&
+             (isValidTimestampOrEpoch(data.timestamp) || validString(data.timestamp, 1, 64)) &&
+             (!('action' in data) || validString(data.action, 1, 100)) &&
+             (!('actorId' in data) || validString(data.actorId, 1, 100)) &&
+             (!('studentId' in data) || validString(data.studentId, 1, 100)) &&
+             (!('details' in data) || validString(data.details, 0, 2000)) &&
+             (!('message' in data) || validString(data.message, 0, 2000));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Student Master Profiles
+    match /students/{studentId} {
+      allow read: if isOwner(studentId) || isTeacher();
+      allow create: if (isOwner(studentId) || isTeacher()) &&
+                       isValidStudent(request.resource.data);
+      allow update: if (isOwner(studentId) || isTeacher()) &&
+                       isValidStudent(request.resource.data) &&
+                       (isTeacher() || (
+                         (!('studentId' in resource.data) || request.resource.data.studentId == resource.data.studentId) &&
+                         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+                       ));
+      allow delete: if isTeacher();
+
+      match /progress/{subDoc} {
+        allow read: if isOwner(studentId) || isTeacher();
+        allow create, update: if (isOwner(studentId) || isTeacher()) &&
+                               isValidProgress(request.resource.data);
+        allow delete: if isTeacher();
+      }
+
+      match /wallet/{subDoc} {
+        allow read: if isOwner(studentId) || isTeacher();
+        allow create: if isTeacher() || (
+                        isOwner(studentId) &&
+                        isValidWallet(request.resource.data)
+                      );
+        allow update: if isTeacher() || (
+                        isOwner(studentId) &&
+                        isValidWallet(request.resource.data) &&
+                        request.resource.data.rankingPoints >= resource.data.rankingPoints
+                      );
+        allow delete: if isTeacher();
+      }
+
+      match /inventory/{subDoc} {
+        allow read: if isOwner(studentId) || isTeacher();
+        allow create, update: if (isOwner(studentId) || isTeacher()) &&
+                               isValidInventory(request.resource.data);
+        allow delete: if isTeacher();
+      }
+    }
+
+    // Public Leaderboard (non-PII display: name, points, rank)
+    match /leaderboard/{studentId} {
+      allow read: if true;
+      allow create: if (isOwner(studentId) || isTeacher()) &&
+                       isValidLeaderboardEntry(request.resource.data, studentId);
+      allow update: if (isOwner(studentId) || isTeacher()) &&
+                       isValidLeaderboardEntry(request.resource.data, studentId) &&
+                       (isTeacher() || request.resource.data.points >= resource.data.points);
+      allow delete: if isTeacher();
+    }
+
+    // Question Bank
+    match /questionBank/{questionId} {
+      allow read: if true;
+      allow create, update: if isTeacher() && isValidQuestion(request.resource.data);
+      allow delete: if isTeacher();
+    }
+
+    // Exam Settings
+    match /examSettings/{settingDoc} {
+      allow read: if true;
+      allow create, update: if isTeacher() && isValidExamSettings(request.resource.data);
+      allow delete: if isTeacher();
+    }
+
+    // Audit Logs (append-only for authenticated users, readable by teachers)
+    match /auditLogs/{logId} {
+      allow read: if isTeacher();
+      allow create: if isAuthenticated() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Default Deny: Reject all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

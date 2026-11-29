@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================================================= */
+/* DUAL COLOR DESIGN SYSTEM TOKENS                                           */
+/* ========================================================================= */
+
+[dir="rtl"] {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+}
+
+[dir="ltr"] {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Base responsive font-size bump for better readability */
+html {
+  font-size: 18px;
+}
+
+/* THEME A: DEEP PETROL LUXURY (60% #0D444B | 30% #E5D4BB | 10% #FF4E00) */
+:root,
+[data-theme="petrol"] {
+  color-scheme: dark;
+
+  /* 60% Dominant Base: Rich Petrol Teal (lighter, less black) */
+  --theme-bg-base: #0b3a40;
+  --theme-bg-panel: rgba(12, 62, 68, 0.88);
+  --theme-bg-panel-solid: #0f4850;
+  --theme-bg-card: rgba(18, 82, 90, 0.78);
+  --theme-bg-card-hover: rgba(24, 98, 108, 0.90);
+
+  /* 30% Structural Contrast: Warm Beige */
+  --theme-border: rgba(229, 212, 187, 0.32);
+  --theme-border-strong: rgba(229, 212, 187, 0.65);
+  --theme-text-main: #FAF6F0;
+  --theme-text-secondary: #EADBC5;
+  --theme-text-muted: rgba(234, 219, 197, 0.75);
+  --theme-scrollbar-thumb: rgba(229, 212, 187, 0.38);
+
+  /* 10% Interactive Highlight: Vivid Orange */
+  --theme-accent: #FF4E00;
+  --theme-accent-hover: #FF6C29;
+  --theme-accent-active: #D84200;
+  --theme-border-accent: #FF4E00;
+  --theme-text-accent: #FF4E00;
+  --theme-accent-subtle: rgba(255, 78, 0, 0.18);
+  --theme-accent-glow: rgba(255, 78, 0, 0.40);
+  --theme-accent-contrast: #FFFFFF;
+
+  /* HUD Specific */
+  --theme-hud-bg: rgba(11, 56, 62, 0.86);
+  --theme-hud-border: rgba(229, 212, 187, 0.36);
+}
+
+/* THEME B: SLATE CHARCOAL NEON (60% #1E293B | 30% #FFFFFF | 10% #55FF00) */
+[data-theme="neon"] {
+  color-scheme: dark;
+
+  /* 60% Dominant Base: Lighter Slate Charcoal (much less black) */
+  --theme-bg-base: #1a2433;
+  --theme-bg-panel: rgba(26, 37, 54, 0.90);
+  --theme-bg-panel-solid: #1e293b;
+  --theme-bg-card: rgba(36, 50, 72, 0.84);
+  --theme-bg-card-hover: rgba(48, 66, 94, 0.94);
+
+  /* 30% Structural Contrast: Pure White */
+  --theme-border: rgba(255, 255, 255, 0.26);
+  --theme-border-strong: rgba(255, 255, 255, 0.65);
+  --theme-text-main: #FFFFFF;
+  --theme-text-secondary: #EEF2F7;
+  --theme-text-muted: rgba(255, 255, 255, 0.72);
+  --theme-scrollbar-thumb: rgba(255, 255, 255, 0.38);
+
+  /* 10% Interactive Highlight: Neon Green */
+  --theme-accent: #55FF00;
+  --theme-accent-hover: #6EFF24;
+  --theme-accent-active: #44CC00;
+  --theme-border-accent: #55FF00;
+  --theme-text-accent: #55FF00;
+  --theme-accent-subtle: rgba(85, 255, 0, 0.18);
+  --theme-accent-glow: rgba(85, 255, 0, 0.38);
+  --theme-accent-contrast: #0f172a;
+
+  /* HUD Specific */
+  --theme-hud-bg: rgba(26, 37, 54, 0.88);
+  --theme-hud-border: rgba(255, 255, 255, 0.30);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+  background-color: var(--theme-bg-base);
+  color: var(--theme-text-main);
+  font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* RTL Specific adjustments */
+[dir="rtl"] {
+  font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--theme-bg-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-scrollbar-thumb);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-accent);
+}
+
+/* Hologram Glow Effects */
+.hud-glow {
+  box-shadow: 0 0 18px var(--theme-accent-subtle), inset 0 0 12px var(--theme-accent-subtle);
+}
+
+.hud-panel {
+  background: var(--theme-hud-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--theme-hud-border);
+  color: var(--theme-text-main);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Semantic Theme Components */
+.theme-accent-btn {
+  background-color: var(--theme-accent);
+  color: var(--theme-accent-contrast);
+  border: 1px solid var(--theme-border-accent);
+  box-shadow: 0 3px 12px var(--theme-accent-subtle);
+  font-weight: 700;
+  transition: all 0.15s ease-in-out;
+}
+.theme-accent-btn:hover {
+  background-color: var(--theme-accent-hover);
+  box-shadow: 0 0 18px var(--theme-accent-glow);
+  transform: translateY(-1px);
+}
+.theme-accent-btn:active {
+  background-color: var(--theme-accent-active);
+  transform: scale(0.98);
+}
+
+.theme-card {
+  background: var(--theme-bg-card);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-main);
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.theme-card:hover {
+  background: var(--theme-bg-card-hover);
+  border-color: var(--theme-border-strong);
+}
+
+.theme-badge-accent {
+  background: var(--theme-accent-subtle);
+  color: var(--theme-text-accent);
+  border: 1px solid var(--theme-border-accent);
+}
+
+/* Soften hardcoded black/slate-950/slate-900 surfaces across modals in both themes */
+.bg-slate-950,
+.bg-slate-950\/85,
+.bg-slate-950\/90,
+.bg-slate-950\/80 {
+  background-color: color-mix(in srgb, var(--theme-bg-base) 78%, transparent) !important;
+}
+
+.bg-slate-900,
+.bg-slate-900\/90,
+.bg-slate-900\/80,
+.bg-slate-900\/60 {
+  background-color: var(--theme-bg-card) !important;
+}
+
+.portal-pulse-ux {
+  animation: pulse-ux 3s infinite ease-in-out;
+}
+
+.portal-pulse-ui {
+  animation: pulse-ui 3s infinite ease-in-out;
+}
+
+@keyframes pulse-ux {
+  0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+  50% { box-shadow: 0 0 35px rgba(16, 185, 129, 0.7); }
+}
+
+@keyframes pulse-ui {
+  0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.3); }
+  50% { box-shadow: 0 0 35px rgba(255, 0, 127, 0.7); }
+}
+

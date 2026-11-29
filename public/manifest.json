@@ -1,0 +1,19 @@
+{
+  "name": "UX/UI Odyssey: 3D Educational Open-World",
+  "short_name": "UX/UI Odyssey",
+  "description": "An interactive 3D open-world game teaching User Experience and User Interface design.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f172a",
+  "theme_color": "#06b6d4",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
