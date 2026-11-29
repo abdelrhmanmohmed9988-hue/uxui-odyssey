@@ -3,6 +3,8 @@ node_modules/
 
 # Build output
 dist/
+dist-single/
+UX-UI-Odyssey-Standalone.html
 
 # Environment & secrets
 .env

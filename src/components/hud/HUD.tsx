@@ -7,6 +7,7 @@ import { MobileControls } from './MobileControls';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MiniMap } from './MiniMap';
+import { resolvePublicAsset } from '../../utils/assets';
 import { 
   Coins, 
   Gem, 
@@ -235,7 +236,7 @@ export const HUD: React.FC<HUDProps> = ({
           >
             <div className="w-10 h-10 rounded-xl overflow-hidden border-2 border-theme-accent bg-theme-card flex items-center justify-center font-bold text-base shadow">
               <img
-                src={gender === 'girl' ? '/textures/girl_face.jpg' : '/textures/boy_face.jpg'}
+                src={resolvePublicAsset(gender === 'girl' ? 'textures/girl_face.jpg' : 'textures/boy_face.jpg')}
                 alt="Avatar"
                 className="w-full h-full object-cover"
                 onError={(e) => {

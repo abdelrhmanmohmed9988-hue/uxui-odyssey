@@ -596,8 +596,12 @@ export class AudioManager {
 
     this.stopTeacherSpeech();
 
+    const embedded = (window as unknown as { __EMBEDDED_ASSETS__?: Record<string, string> }).__EMBEDDED_ASSETS__;
+    const cleanKey = url.split('?')[0].replace(/^\.\//, '').replace(/^\//, '');
+    const resolvedUrl = (embedded && embedded[cleanKey]) ? embedded[cleanKey] : url;
+
     try {
-      const audio = new Audio(url);
+      const audio = new Audio(resolvedUrl);
       audio.volume = Math.min(1, Math.max(0.1, this.volumes.master * this.volumes.ui));
       audio.onended = () => {
         if (this.activeVoiceAudio === audio) this.activeVoiceAudio = null;

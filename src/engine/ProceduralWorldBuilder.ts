@@ -134,14 +134,16 @@ export class ProceduralWorldBuilder {
 
     // 1. High-res seamless grass terrain texture
     const baseUrl = import.meta.env.BASE_URL || '/';
-    const grassTex = texLoader.load(`${baseUrl}textures/ground_grass_seamless.jpg`);
+    const embedded = (window as unknown as { __EMBEDDED_ASSETS__?: Record<string, string> }).__EMBEDDED_ASSETS__;
+    const resolveAsset = (rel: string) => (embedded && embedded[rel]) ? embedded[rel] : `${baseUrl}${rel}`;
+    const grassTex = texLoader.load(resolveAsset('textures/ground_grass_seamless.jpg'));
     grassTex.wrapS = THREE.RepeatWrapping;
     grassTex.wrapT = THREE.RepeatWrapping;
     grassTex.repeat.set(40, 40);
     grassTex.colorSpace = THREE.SRGBColorSpace;
 
     // 2. Portal vortex energy texture (from textures/portal_energy.jpg)
-    const portalTex = texLoader.load(`${baseUrl}textures/portal_energy.jpg`);
+    const portalTex = texLoader.load(resolveAsset('textures/portal_energy.jpg'));
     portalTex.colorSpace = THREE.SRGBColorSpace;
 
     // 3. Theme-synchronized Electronic City Circuit Floor Textures (UX & UI)

@@ -7,6 +7,7 @@ import { UserCheck, Sparkles, Copy, Check, LogIn, ArrowRight } from 'lucide-reac
 import { audioManager } from '../../engine/AudioManager';
 import { ThemeSwitcher } from '../hud/ThemeSwitcher';
 import { LanguageSwitcher } from '../hud/LanguageSwitcher';
+import { resolvePublicAsset } from '../../utils/assets';
 
 export const StudentAuthModal: React.FC = () => {
   const { isRegistered, registerStudent, loginWithAccessCode } = usePlayerStore();
@@ -194,7 +195,7 @@ export const StudentAuthModal: React.FC = () => {
                   }`}
                 >
                   <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-theme-accent shadow-sm">
-                    <img src="/textures/boy_face.jpg" alt="Boy Explorer" className="w-full h-full object-cover" />
+                    <img src={resolvePublicAsset('textures/boy_face.jpg')} alt="Boy Explorer" className="w-full h-full object-cover" />
                   </div>
                   <span className="font-bold">{t('auth.boy')}</span>
                 </button>
@@ -212,7 +213,7 @@ export const StudentAuthModal: React.FC = () => {
                   }`}
                 >
                   <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-theme-accent shadow-sm">
-                    <img src="/textures/girl_face.jpg" alt="Girl Explorer" className="w-full h-full object-cover" />
+                    <img src={resolvePublicAsset('textures/girl_face.jpg')} alt="Girl Explorer" className="w-full h-full object-cover" />
                   </div>
                   <span className="font-bold">{t('auth.girl')}</span>
                 </button>

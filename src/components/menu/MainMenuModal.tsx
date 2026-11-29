@@ -6,6 +6,7 @@ import { useSettingsStore } from '../../stores/useSettingsStore';
 import { getTranslation } from '../../i18n';
 import { UX_STAGES } from '../../education/curriculum/uxStages';
 import { UI_STAGES } from '../../education/curriculum/uiStages';
+import { resolvePublicAsset } from '../../utils/assets';
 import { 
   User, 
   Compass, 
@@ -392,7 +393,7 @@ export const MainMenuModal: React.FC<MainMenuModalProps> = ({
                   <div className="flex items-center gap-4 border-b border-slate-800 pb-3">
                     <div className="w-16 h-16 rounded-xl overflow-hidden border-2 border-theme-accent shadow-md bg-slate-950">
                       <img
-                        src={gender === 'girl' ? '/textures/girl_face.jpg' : '/textures/boy_face.jpg'}
+                        src={resolvePublicAsset(gender === 'girl' ? 'textures/girl_face.jpg' : 'textures/boy_face.jpg')}
                         alt="Character Portrait"
                         className="w-full h-full object-cover"
                       />
